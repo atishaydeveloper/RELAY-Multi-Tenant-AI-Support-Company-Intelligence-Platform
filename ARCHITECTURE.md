@@ -71,9 +71,6 @@ Relay features two synchronized operational surfaces:
 #### Subgraph Neighborhood Explorer & Admin Intelligence Analyst
 ![Subgraph Explorer & Analyst](./screenshots/intelligence-explorer.jpg)
 
-#### RelateDB Graph Schema Blueprint
-![Graph Schema Blueprint](./screenshots/graph-blueprint.jpg)
-
 #### Customer Support Portal (`/support` with Hosted Company Switcher)
 ![Customer Support View](./screenshots/customer-view.jpg)
 
