@@ -22,12 +22,15 @@ export const Route = createFileRoute("/admin")({
   component: AdminLayout,
 });
 
+import { BrainCircuit } from "lucide-react";
+
 const nav = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { to: "/admin/companies", label: "Companies", icon: Store },
   { to: "/admin/conversations", label: "Conversations", icon: MessagesSquare },
   { to: "/admin/knowledge", label: "Knowledge base", icon: BookOpen },
   { to: "/admin/prompts", label: "Agent prompts", icon: ScrollText },
+  { to: "/admin/intelligence", label: "Intelligence", icon: BrainCircuit },
   { to: "/admin/company", label: "Settings", icon: Settings },
 ] as const;
 

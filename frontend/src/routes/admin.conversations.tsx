@@ -77,8 +77,8 @@ function Conversations() {
           No conversations match the selected filter.
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[260px_1fr] 2xl:grid-cols-[300px_1fr_320px]">
-          <ul className="space-y-2">
+        <div className="grid items-start gap-6 lg:grid-cols-[260px_1fr] 2xl:grid-cols-[300px_1fr_320px]">
+          <ul className="no-scrollbar space-y-2 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto lg:overscroll-contain">
             {list.map((c) => (
               <li key={c.id}>
                 <Link to="/admin/conversations" search={{ id: c.id }}
@@ -96,8 +96,8 @@ function Conversations() {
             ))}
           </ul>
 
-          <section className="flex min-h-[520px] flex-col rounded-xl border bg-paper">
-            <div className="border-b p-5">
+          <section className="flex min-h-[520px] lg:max-h-[calc(100vh-11rem)] flex-col rounded-xl border bg-paper">
+            <div className="shrink-0 border-b p-5">
               <div className="flex items-center gap-2">
                 <span className="font-mono text-xs text-muted-foreground">{sel.id}</span>
                 {sel.escalated && <Badge variant="danger">Escalated</Badge>}
@@ -105,7 +105,7 @@ function Conversations() {
               <h2 className="mt-1 text-2xl font-semibold leading-snug">{sel.subject}</h2>
               <p className="text-sm text-muted-foreground">{sel.customer} · {sel.email}</p>
             </div>
-            <div className="flex-1 space-y-4 p-5 overflow-y-auto max-h-[640px]">
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-5">
               {sel.messages.map((m, i) => (
                 <div key={i} className={cn("flex", m.role === "customer" ? "justify-start" : "justify-end")}>
                   <div

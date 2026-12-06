@@ -70,6 +70,28 @@ def ensure_runtime_schema(pool) -> None:
         CREATE INDEX IF NOT EXISTS idx_conv_precontext_conv_created
         ON public.conversation_precontext (conversation_id, created_at DESC);
         """,
+        """
+        CREATE TABLE IF NOT EXISTS public.support_intelligence_subgraphs (
+            request_id TEXT PRIMARY KEY,
+            conversation_id TEXT NOT NULL,
+            company_id TEXT NOT NULL DEFAULT 'crackers',
+            status TEXT NOT NULL DEFAULT 'pending',
+            attempts INTEGER NOT NULL DEFAULT 0,
+            last_error TEXT,
+            subgraph_json JSONB,
+            rag_links JSONB NOT NULL DEFAULT '{}'::jsonb,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+        """,
+        """
+        CREATE INDEX IF NOT EXISTS idx_si_subgraphs_company_status
+        ON public.support_intelligence_subgraphs (company_id, status, updated_at DESC);
+        """,
+        """
+        CREATE INDEX IF NOT EXISTS idx_si_subgraphs_conv
+        ON public.support_intelligence_subgraphs (conversation_id);
+        """,
     ]
 
     try:

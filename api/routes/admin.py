@@ -421,3 +421,194 @@ async def upload_knowledge_document(
     )
 
     return record
+
+
+# ---------------------------------------------------------------------------
+# Support Intelligence Graph Endpoints
+# ---------------------------------------------------------------------------
+
+from customer_support.api.schemas.intelligence import (
+    IntelligenceChatRequest,
+    IntelligenceChatResponse,
+    IntelligenceOverviewResponse,
+    IntelligenceSubgraphResponse,
+    IntelligenceSyncRequest,
+    IntelligenceSyncResponse,
+    KbDraftRequest,
+    KbDraftResponse,
+)
+from customer_support.api.services.graph_engine import TenantRelateActorPool
+from customer_support.api.services.intelligence_chat_service import (
+    answer_intelligence_query,
+    generate_kb_draft,
+    get_intelligence_overview,
+    rebuild_or_sync_company_intelligence,
+)
+from customer_support.api.services.intelligence_extractor import (
+    ensure_company_graph_ready,
+    is_intelligence_enabled,
+)
+
+
+def _require_intelligence_graph_pool(request: Request) -> TenantRelateActorPool:
+    if not is_intelligence_enabled():
+        raise HTTPException(status_code=503, detail="Support Intelligence Graph is disabled.")
+    graph_pool = getattr(request.app.state, "graph_pool", None)
+    if graph_pool is None:
+        graph_pool = TenantRelateActorPool()
+        request.app.state.graph_pool = graph_pool
+    return graph_pool
+
+
+@router.get(
+    "/companies/{company_id}/intelligence/overview",
+    response_model=IntelligenceOverviewResponse,
+)
+def get_company_intelligence_overview(
+    company_id: str,
+    request: Request,
+    access: dict = Depends(require_company_admin),
+):
+    pool = request.app.state.db_pool
+    comp = get_company(pool, company_id)
+    if not comp:
+        raise HTTPException(status_code=404, detail="Company not found")
+    graph_pool = _require_intelligence_graph_pool(request)
+    try:
+        return get_intelligence_overview(pool, graph_pool, company_id)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.exception("Failed to load intelligence overview for %s", company_id)
+        raise HTTPException(status_code=500, detail=f"Failed to load overview: {exc}") from exc
+
+
+@router.get(
+    "/companies/{company_id}/intelligence/subgraph",
+    response_model=IntelligenceSubgraphResponse,
+)
+def get_company_intelligence_subgraph(
+    company_id: str,
+    request: Request,
+    issue_slug: str | None = Query(default=None),
+    customer_id: str | None = Query(default=None),
+    limit: int = Query(default=80, ge=1, le=200),
+    access: dict = Depends(require_company_admin),
+):
+    pool = request.app.state.db_pool
+    comp = get_company(pool, company_id)
+    if not comp:
+        raise HTTPException(status_code=404, detail="Company not found")
+    graph_pool = _require_intelligence_graph_pool(request)
+    try:
+        ensure_company_graph_ready(pool, graph_pool, company_id)
+        sub = graph_pool.get_visual_subgraph(
+            company_id,
+            issue_slug=issue_slug,
+            customer_id=customer_id,
+            limit=limit,
+        )
+        return {
+            "company_id": company_id,
+            "nodes": sub.get("nodes") or [],
+            "edges": sub.get("edges") or [],
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.exception("Failed to load intelligence subgraph for %s", company_id)
+        raise HTTPException(status_code=500, detail=f"Failed to load subgraph: {exc}") from exc
+
+
+@router.post(
+    "/companies/{company_id}/intelligence/chat",
+    response_model=IntelligenceChatResponse,
+)
+def post_company_intelligence_chat(
+    company_id: str,
+    payload: IntelligenceChatRequest,
+    request: Request,
+    access: dict = Depends(require_company_admin),
+):
+    pool = request.app.state.db_pool
+    comp = get_company(pool, company_id)
+    if not comp:
+        raise HTTPException(status_code=404, detail="Company not found")
+    graph_pool = _require_intelligence_graph_pool(request)
+    history = [{"role": h.role, "content": h.content} for h in payload.history]
+    try:
+        return answer_intelligence_query(
+            pool,
+            graph_pool,
+            company_id,
+            query=payload.query,
+            history=history,
+        )
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.exception("Intelligence chat failed for %s", company_id)
+        raise HTTPException(status_code=500, detail=f"Intelligence query failed: {exc}") from exc
+
+
+@router.post(
+    "/companies/{company_id}/intelligence/kb-draft",
+    response_model=KbDraftResponse,
+)
+def post_company_intelligence_kb_draft(
+    company_id: str,
+    payload: KbDraftRequest,
+    request: Request,
+    access: dict = Depends(require_company_admin),
+):
+    pool = request.app.state.db_pool
+    comp = get_company(pool, company_id)
+    if not comp:
+        raise HTTPException(status_code=404, detail="Company not found")
+    graph_pool = _require_intelligence_graph_pool(request)
+    try:
+        return generate_kb_draft(
+            pool,
+            graph_pool,
+            company_id,
+            issue_slug=payload.issue_slug,
+            gap_slug=payload.gap_slug,
+            extra_context=payload.extra_context,
+        )
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.exception("Intelligence KB draft failed for %s", company_id)
+        raise HTTPException(status_code=500, detail=f"KB draft generation failed: {exc}") from exc
+
+
+@router.post(
+    "/companies/{company_id}/intelligence/sync",
+    response_model=IntelligenceSyncResponse,
+)
+def post_company_intelligence_sync(
+    company_id: str,
+    request: Request,
+    payload: IntelligenceSyncRequest | None = None,
+    access: dict = Depends(require_company_admin),
+):
+    pool = request.app.state.db_pool
+    comp = get_company(pool, company_id)
+    if not comp:
+        raise HTTPException(status_code=404, detail="Company not found")
+    graph_pool = _require_intelligence_graph_pool(request)
+    body = payload or IntelligenceSyncRequest()
+    try:
+        return rebuild_or_sync_company_intelligence(
+            pool,
+            graph_pool,
+            company_id,
+            limit=body.limit,
+            rebuild=body.rebuild,
+            reextract=body.reextract,
+        )
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.exception("Intelligence sync failed for %s", company_id)
+        raise HTTPException(status_code=500, detail=f"Intelligence sync failed: {exc}") from exc

@@ -16,6 +16,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminCompaniesRouteImport } from './routes/admin.companies'
 import { Route as AdminCompanyRouteImport } from './routes/admin.company'
 import { Route as AdminConversationsRouteImport } from './routes/admin.conversations'
+import { Route as AdminIntelligenceRouteImport } from './routes/admin.intelligence'
 import { Route as AdminKnowledgeRouteImport } from './routes/admin.knowledge'
 import { Route as AdminPromptsRouteImport } from './routes/admin.prompts'
 import { Route as ApiSupportStreamRouteImport } from './routes/api/support/stream'
@@ -55,6 +56,11 @@ const AdminConversationsRoute = AdminConversationsRouteImport.update({
   path: '/conversations',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminIntelligenceRoute = AdminIntelligenceRouteImport.update({
+  id: '/intelligence',
+  path: '/intelligence',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminKnowledgeRoute = AdminKnowledgeRouteImport.update({
   id: '/knowledge',
   path: '/knowledge',
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/admin/companies': typeof AdminCompaniesRoute
   '/admin/company': typeof AdminCompanyRoute
   '/admin/conversations': typeof AdminConversationsRoute
+  '/admin/intelligence': typeof AdminIntelligenceRoute
   '/admin/knowledge': typeof AdminKnowledgeRoute
   '/admin/prompts': typeof AdminPromptsRoute
   '/admin/': typeof AdminIndexRoute
@@ -89,6 +96,7 @@ export interface FileRoutesByTo {
   '/admin/companies': typeof AdminCompaniesRoute
   '/admin/company': typeof AdminCompanyRoute
   '/admin/conversations': typeof AdminConversationsRoute
+  '/admin/intelligence': typeof AdminIntelligenceRoute
   '/admin/knowledge': typeof AdminKnowledgeRoute
   '/admin/prompts': typeof AdminPromptsRoute
   '/admin': typeof AdminIndexRoute
@@ -102,6 +110,7 @@ export interface FileRoutesById {
   '/admin/companies': typeof AdminCompaniesRoute
   '/admin/company': typeof AdminCompanyRoute
   '/admin/conversations': typeof AdminConversationsRoute
+  '/admin/intelligence': typeof AdminIntelligenceRoute
   '/admin/knowledge': typeof AdminKnowledgeRoute
   '/admin/prompts': typeof AdminPromptsRoute
   '/admin/': typeof AdminIndexRoute
@@ -116,6 +125,7 @@ export interface FileRouteTypes {
     | '/admin/companies'
     | '/admin/company'
     | '/admin/conversations'
+    | '/admin/intelligence'
     | '/admin/knowledge'
     | '/admin/prompts'
     | '/admin/'
@@ -127,6 +137,7 @@ export interface FileRouteTypes {
     | '/admin/companies'
     | '/admin/company'
     | '/admin/conversations'
+    | '/admin/intelligence'
     | '/admin/knowledge'
     | '/admin/prompts'
     | '/admin'
@@ -139,6 +150,7 @@ export interface FileRouteTypes {
     | '/admin/companies'
     | '/admin/company'
     | '/admin/conversations'
+    | '/admin/intelligence'
     | '/admin/knowledge'
     | '/admin/prompts'
     | '/admin/'
@@ -203,6 +215,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminConversationsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/intelligence': {
+      id: '/admin/intelligence'
+      path: '/intelligence'
+      fullPath: '/admin/intelligence'
+      preLoaderRoute: typeof AdminIntelligenceRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/knowledge': {
       id: '/admin/knowledge'
       path: '/knowledge'
@@ -231,6 +250,7 @@ interface AdminRouteChildren {
   AdminCompaniesRoute: typeof AdminCompaniesRoute
   AdminCompanyRoute: typeof AdminCompanyRoute
   AdminConversationsRoute: typeof AdminConversationsRoute
+  AdminIntelligenceRoute: typeof AdminIntelligenceRoute
   AdminKnowledgeRoute: typeof AdminKnowledgeRoute
   AdminPromptsRoute: typeof AdminPromptsRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -240,6 +260,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCompaniesRoute: AdminCompaniesRoute,
   AdminCompanyRoute: AdminCompanyRoute,
   AdminConversationsRoute: AdminConversationsRoute,
+  AdminIntelligenceRoute: AdminIntelligenceRoute,
   AdminKnowledgeRoute: AdminKnowledgeRoute,
   AdminPromptsRoute: AdminPromptsRoute,
   AdminIndexRoute: AdminIndexRoute,

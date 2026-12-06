@@ -83,12 +83,32 @@ async def lifespan(app: FastAPI):
 
         app.state.db_pool = pool
 
+        from customer_support.api.services.graph_engine import TenantRelateActorPool
+        from customer_support.api.services.chat_service import set_graph_pool
+        from customer_support.api.services.intelligence_extractor import (
+            schedule_startup_backfill,
+        )
+
+        graph_pool = TenantRelateActorPool()
+        app.state.graph_pool = graph_pool
+        set_graph_pool(graph_pool)
+        schedule_startup_backfill(pool, graph_pool)
+
         print("Supabase PostgreSQL connected.")
         print("LangGraph PostgreSQL checkpointer initialized.")
 
         yield
 
     finally:
+        existing_graph_pool = getattr(app.state, "graph_pool", None)
+        if existing_graph_pool is not None:
+            try:
+                from customer_support.api.services.chat_service import set_graph_pool
+
+                set_graph_pool(None)
+                existing_graph_pool.close_all()
+            except Exception as exc:
+                print(f"Warning closing RelateDB graph pool: {exc}")
         if admin_pool is not None:
             admin_pool.close()
         pool.close()
@@ -96,11 +116,13 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Crackers Customer Support API",
-    description="API for the multi-agent customer support system.",
+    title="Relay — Multi-Tenant AI Support & Company Intelligence API",
+    description="Instant KB-grounded support for customers. Live prompt control, escalation auditing, and GraphRAG intelligence for your company.",
     version="1.0.0",
     lifespan=lifespan,
 )
+
+app.add_middleware(RateLimitMiddleware, requests_per_minute=120)
 
 app.add_middleware(
     CORSMiddleware,
@@ -111,6 +133,8 @@ app.add_middleware(
         "http://127.0.0.1:5173",
         "http://localhost:8080",
         "http://127.0.0.1:8080",
+        "http://localhost:8081",
+        "http://127.0.0.1:8081",
         "http://localhost:8082",
         "http://127.0.0.1:8082",
     ],
@@ -120,8 +144,6 @@ app.add_middleware(
     allow_headers=["*"],
     expose_headers=["*"],
 )
-
-app.add_middleware(RateLimitMiddleware, requests_per_minute=120)
 
 app.include_router(chat_router)
 app.include_router(public_companies_router)

@@ -38,13 +38,17 @@ export function getBackendBase(): string {
   return "http://127.0.0.1:8081";
 }
 
-export async function apiCall<T>(path: string, init?: RequestInit): Promise<T> {
+export async function apiCall<T>(
+  path: string,
+  init?: RequestInit & { timeoutMs?: number }
+): Promise<T> {
   const base = getBackendBase();
   const url = `${base}${path}`;
+  const { timeoutMs, ...fetchInit } = init ?? {};
 
   const headers: Record<string, string> = {
     "ngrok-skip-browser-warning": "1",
-    ...((init?.headers as Record<string, string>) || {}),
+    ...((fetchInit.headers as Record<string, string>) || {}),
   };
   if (!headers["Authorization"] && !headers["authorization"] && typeof window !== "undefined") {
     const token = getAdminToken();
@@ -52,14 +56,14 @@ export async function apiCall<T>(path: string, init?: RequestInit): Promise<T> {
       headers["Authorization"] = `Bearer ${token}`;
     }
   }
-  if (!(init?.body instanceof FormData)) {
+  if (!(fetchInit.body instanceof FormData)) {
     headers["content-type"] = "application/json";
   }
 
   const res = await fetch(url, {
-    ...init,
+    ...fetchInit,
     cache: "no-store",
-    signal: AbortSignal.timeout(30_000),
+    signal: AbortSignal.timeout(timeoutMs ?? 30_000),
     headers,
   });
 
@@ -323,4 +327,166 @@ export async function uploadCompanyDocument(
     }
   );
   return normalizeDocument(raw);
+}
+
+export interface IntelligenceJobCounts {
+  pending: number;
+  processing: number;
+  completed: number;
+  failed: number;
+  total_terminal_requests: number;
+  last_projected_at: string | null;
+}
+
+export interface IntelligenceGraphStats {
+  company_id: string;
+  nodes_by_label?: Record<string, number>;
+  edges_by_type?: Record<string, number>;
+  total_nodes?: number;
+  total_edges?: number;
+}
+
+export interface IntelligenceOverview {
+  company_id: string;
+  graph_stats: IntelligenceGraphStats;
+  job_counts: IntelligenceJobCounts;
+  top_issues: Array<Record<string, any>>;
+  feature_friction: Array<Record<string, any>>;
+  knowledge_gaps: Array<Record<string, any>>;
+  user_info_gaps?: Array<Record<string, any>>;
+  kb_audit: Array<Record<string, any>>;
+}
+
+export interface GraphNode {
+  id: string;
+  label: string;
+  title?: string;
+  meta?: Record<string, any>;
+  properties?: Record<string, any>;
+}
+
+export interface GraphEdge {
+  source?: string;
+  target?: string;
+  from?: string;
+  to?: string;
+  type: string;
+  meta?: Record<string, any>;
+  properties?: Record<string, any>;
+}
+
+export interface IntelligenceSubgraph {
+  company_id: string;
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+}
+
+export interface ToolTraceItem {
+  tool: string;
+  args: Record<string, any>;
+  summary: string;
+  error?: string | null;
+}
+
+export interface CitedRequestItem {
+  request_id: string;
+  conversation_id?: string | null;
+  summary: string;
+  severity?: string | null;
+  escalation?: boolean | null;
+  created_day?: string | null;
+}
+
+export interface IntelligenceChatResponse {
+  answer: string;
+  tool_trace: ToolTraceItem[];
+  cited_requests: CitedRequestItem[];
+  graph_stats: IntelligenceGraphStats;
+}
+
+export interface KbDraftResponse {
+  issue_slug: string;
+  gap_slug?: string | null;
+  title: string;
+  markdown: string;
+  evidence_count: number;
+}
+
+export interface IntelligenceSyncResponse {
+  company_id: string;
+  processed: number;
+  succeeded: number;
+  failed: number;
+  rebuilt: boolean;
+  job_counts: IntelligenceJobCounts;
+  graph_stats: IntelligenceGraphStats;
+}
+
+export async function fetchIntelligenceOverview(
+  companyId: string
+): Promise<IntelligenceOverview> {
+  return apiCall<IntelligenceOverview>(
+    `/api/admin/companies/${encodeURIComponent(companyId)}/intelligence/overview`
+  );
+}
+
+export async function fetchIntelligenceSubgraph(
+  companyId: string,
+  opts?: { issueSlug?: string; customerId?: string; limit?: number }
+): Promise<IntelligenceSubgraph> {
+  const params = new URLSearchParams();
+  if (opts?.issueSlug) params.set("issue_slug", opts.issueSlug);
+  if (opts?.customerId) params.set("customer_id", opts.customerId);
+  if (opts?.limit) params.set("limit", String(opts.limit));
+  const qs = params.toString();
+  return apiCall<IntelligenceSubgraph>(
+    `/api/admin/companies/${encodeURIComponent(companyId)}/intelligence/subgraph${qs ? `?${qs}` : ""}`
+  );
+}
+
+export async function sendIntelligenceChat(
+  companyId: string,
+  query: string,
+  history: Array<{ role: string; content: string }> = []
+): Promise<IntelligenceChatResponse> {
+  return apiCall<IntelligenceChatResponse>(
+    `/api/admin/companies/${encodeURIComponent(companyId)}/intelligence/chat`,
+    {
+      method: "POST",
+      timeoutMs: 90_000,
+      body: JSON.stringify({ query, history }),
+    }
+  );
+}
+
+export async function draftKbPatch(
+  companyId: string,
+  payload: { issue_slug: string; gap_slug?: string | null; extra_context?: string }
+): Promise<KbDraftResponse> {
+  return apiCall<KbDraftResponse>(
+    `/api/admin/companies/${encodeURIComponent(companyId)}/intelligence/kb-draft`,
+    {
+      method: "POST",
+      timeoutMs: 60_000,
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export async function syncIntelligenceGraph(
+  companyId: string,
+  opts?: { limit?: number; rebuild?: boolean; reextract?: boolean }
+): Promise<IntelligenceSyncResponse> {
+  return apiCall<IntelligenceSyncResponse>(
+    `/api/admin/companies/${encodeURIComponent(companyId)}/intelligence/sync`,
+    {
+      method: "POST",
+      timeoutMs: 120_000,
+      body: JSON.stringify({
+        limit: opts?.limit ?? 50,
+        rebuild: opts?.rebuild ?? false,
+        reextract: opts?.reextract ?? false,
+      }),
+    }
+  );
 }

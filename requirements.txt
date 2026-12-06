@@ -47,3 +47,4 @@ psycopg[binary,pool]
 httpx
 supabase==2.34.1
 python-multipart==0.0.34
+relate-db

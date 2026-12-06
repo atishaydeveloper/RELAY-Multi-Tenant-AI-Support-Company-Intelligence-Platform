@@ -7,10 +7,10 @@ import { useCompany } from "@/lib/company-context";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Relay — AI customer support for any company" },
-      { name: "description", content: "Upload your knowledge base, set your company details, and give customers a support assistant that knows when to hand over." },
-      { property: "og:title", content: "Relay — AI customer support for any company" },
-      { property: "og:description", content: "Your knowledge base, turned into a support desk that knows when to hand over." },
+      { title: "Relay — Hosted AI Support & Company Intelligence" },
+      { name: "description", content: "Instant KB-grounded support for customers. Live prompt control, escalation auditing, and GraphRAG intelligence for your company." },
+      { property: "og:title", content: "Relay — Hosted AI Support & Company Intelligence" },
+      { property: "og:description", content: "Instant KB-grounded support for customers. Live prompt control, escalation auditing, and GraphRAG intelligence for your company." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -38,12 +38,12 @@ function Index() {
         </nav>
       </header>
       <main className="mx-auto max-w-6xl px-6 pb-24 pt-12">
-        <p className="eyebrow mb-5">AI customer support · multi-company</p>
+        <p className="eyebrow mb-5">Hosted AI support · company intelligence</p>
         <h1 className="max-w-3xl text-5xl leading-[1.05] md:text-7xl">
           Your knowledge base, <em className="text-primary">turned into</em> a support desk.
         </h1>
         <p className="mt-6 max-w-xl text-lg text-muted-foreground">
-          Upload a company's documents, set its name and contact details, and customers get answers grounded in real policy — with a clean handover when a person is needed.
+          Instant KB-grounded support for customers. Live prompt control, escalation auditing, and GraphRAG intelligence for your company.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button size="lg" asChild><Link to="/support" search={{ company: active.id }}>Try customer chat <ArrowRight className="h-4 w-4" /></Link></Button>

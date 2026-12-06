@@ -648,6 +648,16 @@ def start_conversation(
             state=result,
         )
 
+        _schedule_intelligence_projection_safe(
+            pool=pool,
+            conversation_id=conversation_id,
+            request_id=request_id,
+            company_id=company_id,
+            user_id=user_id,
+            state=result,
+            status=response.status,
+        )
+
         _save_request_precontext(
             pool=pool,
             user_id=user_id,
@@ -892,6 +902,16 @@ def stream_start_conversation(
                     state=result,
                 )
 
+                _schedule_intelligence_projection_safe(
+                    pool=pool,
+                    conversation_id=conversation_id,
+                    request_id=request_id,
+                    company_id=company_id,
+                    user_id=user_id,
+                    state=result,
+                    status=response.status,
+                )
+
                 _save_request_precontext(
                     pool=pool,
                     user_id=user_id,
@@ -962,6 +982,15 @@ def stream_start_conversation(
                         request_id=request_id,
                         company_id=company_id,
                         state=dict(snapshot.values),
+                    )
+                    _schedule_intelligence_projection_safe(
+                        pool=pool,
+                        conversation_id=conversation_id,
+                        request_id=request_id,
+                        company_id=company_id,
+                        user_id=user_id,
+                        state=dict(snapshot.values),
+                        status=status,
                     )
                     _save_conversation_metadata(
                         pool=pool,
@@ -1239,6 +1268,16 @@ def continue_conversation(
                 state=result,
             )
 
+            _schedule_intelligence_projection_safe(
+                pool=pool,
+                conversation_id=conversation_id,
+                request_id=new_request_id,
+                company_id=company_id,
+                user_id=resolved_user_id,
+                state=result,
+                status=response.status,
+            )
+
             _save_request_precontext(
                 pool=pool,
                 user_id=resolved_user_id,
@@ -1349,6 +1388,16 @@ def continue_conversation(
             request_id=target_request_id,
             company_id=company_id,
             state=result,
+        )
+
+        _schedule_intelligence_projection_safe(
+            pool=pool,
+            conversation_id=conversation_id,
+            request_id=target_request_id,
+            company_id=company_id,
+            user_id=resolved_user_id,
+            state=result,
+            status=response.status,
         )
 
         _save_request_precontext(
@@ -1682,6 +1731,16 @@ def stream_continue_conversation(
                         state=result,
                     )
 
+                    _schedule_intelligence_projection_safe(
+                        pool=pool,
+                        conversation_id=conversation_id,
+                        request_id=new_request_id,
+                        company_id=company_id,
+                        user_id=resolved_user_id,
+                        state=result,
+                        status=response.status,
+                    )
+
                     _save_request_precontext(
                         pool=pool,
                         user_id=resolved_user_id,
@@ -1837,6 +1896,16 @@ def stream_continue_conversation(
                     state=result,
                 )
 
+                _schedule_intelligence_projection_safe(
+                    pool=pool,
+                    conversation_id=conversation_id,
+                    request_id=target_request_id,
+                    company_id=company_id,
+                    user_id=resolved_user_id,
+                    state=result,
+                    status=response.status,
+                )
+
                 _save_request_precontext(
                     pool=pool,
                     user_id=resolved_user_id,
@@ -1909,6 +1978,15 @@ def stream_continue_conversation(
                             request_id=active_request_id,
                             company_id=company_id,
                             state=dict(snapshot.values),
+                        )
+                        _schedule_intelligence_projection_safe(
+                            pool=pool,
+                            conversation_id=conversation_id,
+                            request_id=active_request_id,
+                            company_id=company_id,
+                            user_id=resolved_user_id,
+                            state=dict(snapshot.values),
+                            status=status,
                         )
                         _save_conversation_metadata(
                             pool=pool,
@@ -2006,3 +2084,49 @@ def get_conversation_detail(
         updated_at=metadata["updated_at"],
         messages=messages,
     )
+
+
+_active_graph_pool = None
+
+
+def set_graph_pool(graph_pool) -> None:
+    global _active_graph_pool
+    _active_graph_pool = graph_pool
+
+
+def get_graph_pool():
+    return _active_graph_pool
+
+
+def _schedule_intelligence_projection_safe(
+    *,
+    pool,
+    conversation_id: str,
+    request_id: str,
+    company_id: str,
+    user_id: str | None,
+    state: dict | None,
+    status: str | None,
+) -> None:
+    graph_pool = _active_graph_pool
+    if graph_pool is None:
+        return
+    try:
+        from customer_support.api.services.intelligence_extractor import (
+            schedule_intelligence_projection,
+        )
+
+        schedule_intelligence_projection(
+            pool,
+            graph_pool,
+            request_id=request_id,
+            conversation_id=conversation_id,
+            company_id=company_id or "crackers",
+            user_id=user_id,
+            state=state,
+            status=status,
+        )
+    except Exception as exc:
+        print(
+            f"Warning: failed to schedule support intelligence projection for {request_id}: {exc}"
+        )
