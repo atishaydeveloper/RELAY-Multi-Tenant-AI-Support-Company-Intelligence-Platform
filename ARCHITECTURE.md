@@ -11,7 +11,7 @@ Relay features two synchronized operational surfaces:
 2. **The Company Administrative Console (`/admin`)**: A centralized operations & intelligence portal for onboarding companies, inspecting live support analytics and the **Support Intelligence Graph** (GraphRAG Analyst, KB Blind Spots, User Reply Gaps, Feature Friction, and KB Patch Drafts), uploading knowledge base PDFs, auditing conversation histories, and customizing the 8 LangGraph agent prompt templates with real-time preview.
 
 
-![Customer Dashboard](./screenshots/ss1.png)
+![Relay Home Showcase](./screenshots/home-hero.jpg)
 
 
 ---
@@ -62,11 +62,26 @@ Relay features two synchronized operational surfaces:
 - **Evidence-Grounded RAG**: Retrieval Query Generator and Solution Curator assess document relevance, applicability, and policy eligibility before the Solution Builder generates customer guidance.
 - **Deterministic Non-LLM Benchmarking**: 100% reproducible test suites for RAG precision/recall and agent routing without consuming external LLM judge tokens.
 
-#### Admin Console
-![Customer Dashboard](./screenshots/ss2.png)
+#### Company Intelligence Layer & RelateDB Graph Studio
+![Relay Company Intelligence Story](./screenshots/home-intelligence.jpg)
 
-#### Customer View
-![Customer Dashboard](./screenshots/ss3.png)
+#### Support Intelligence Overview (`/admin/intelligence`)
+![Support Intelligence Overview](./screenshots/intelligence-overview.jpg)
+
+#### Subgraph Neighborhood Explorer & Admin Intelligence Analyst
+![Subgraph Explorer & Analyst](./screenshots/intelligence-explorer.jpg)
+
+#### RelateDB Graph Schema Blueprint
+![Graph Schema Blueprint](./screenshots/graph-blueprint.jpg)
+
+#### Customer Support Portal (`/support` with Hosted Company Switcher)
+![Customer Support View](./screenshots/customer-view.jpg)
+
+#### Knowledge Base & Automatic RAG Pipeline (`/admin/knowledge`)
+![Knowledge Base Pipeline](./screenshots/knowledge-base.png)
+
+#### Agent Prompts Studio (`/admin/prompts`)
+![Agent Prompts Studio](./screenshots/agent-prompts.jpg)
 
 
 ---

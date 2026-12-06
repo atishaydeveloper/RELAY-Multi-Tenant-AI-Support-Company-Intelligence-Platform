@@ -22,12 +22,13 @@ const withIds = (l: UiMsg[]): Msg[] => l.map((m) => ({ ...m, id: uid++ }));
 
 export function ChatPanel({ compact = false }: { compact?: boolean }) {
   const { session, ready } = useCustomerSession();
+  const { active } = useCompany();
   const diagUserId = session?.user.id ?? null;
   useEffect(() => { diag("ChatPanel mounted"); return () => diag("ChatPanel unmounted"); }, []);
   useEffect(() => { diag("ChatPanel session", { ready, userId: diagUserId }); }, [ready, diagUserId]);
   if (!ready) return <div className="h-full bg-paper" />;
   if (!session) return <SignInCard />;
-  return <Chat compact={compact} userId={session.user.id} key={session.user.id} />;
+  return <Chat compact={compact} userId={session.user.id} key={`${session.user.id}:${active?.id ?? "default"}`} />;
 }
 
 function Chat({ compact, userId }: { compact: boolean; userId: string }) {
@@ -119,7 +120,7 @@ function Chat({ compact, userId }: { compact: boolean; userId: string }) {
 
   // Restore the last conversation after reload.
   useEffect(() => {
-    const id = localStorage.getItem(store) || localStorage.getItem(legacyStore);
+    const id = localStorage.getItem(store) || (store === legacyStore ? localStorage.getItem(legacyStore) : null);
     if (!id) return;
     void restore(id);
   }, [store, legacyStore, restore]);
