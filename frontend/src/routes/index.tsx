@@ -4,6 +4,7 @@ import { ArrowDown, ArrowRight, ArrowUpRight, Network, Pause, Play } from "lucid
 import { Button } from "@/components/ui/button";
 import { ChatBubble } from "@/components/support/ChatBubble";
 import { useCompany } from "@/lib/company-context";
+import { isDemoPreview } from "@/lib/demo-mode";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -141,9 +142,16 @@ function Index() {
       {/* Sticky Quiet Navigation */}
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <Link to="/" className="font-display text-2xl font-semibold tracking-tight">
-            Relay<span className="text-accent">.</span>
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link to="/" className="font-display text-2xl font-semibold tracking-tight">
+              Relay<span className="text-accent">.</span>
+            </Link>
+            {isDemoPreview() && (
+              <span className="hidden rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-amber-800 sm:inline-flex">
+                UI Showcase Preview
+              </span>
+            )}
+          </div>
           <nav className="flex items-center gap-2 sm:gap-3">
             <Button variant="ghost" size="sm" asChild>
               <Link to="/support">Customer view</Link>
@@ -159,20 +167,20 @@ function Index() {
       </header>
 
       <main>
-        {/* ACT 0: HERO + FLAGSHIP LIVE PRODUCT WINDOW */}
-        <section className="mx-auto max-w-6xl px-6 pb-24 pt-14 md:pb-32 md:pt-24">
+        {/* ACT 0: HERO — Spacious Editorial Opening */}
+        <section className="mx-auto max-w-6xl px-6 pb-24 pt-20 md:pb-36 md:pt-32">
           <div className="mx-auto max-w-4xl text-center">
-            <p className="eyebrow mb-5">Relay · Hosted AI Support &amp; Company Intelligence</p>
-            <h1 className="text-5xl font-normal leading-[1.03] tracking-tight md:text-7xl lg:text-[5rem]">
+            <p className="eyebrow mb-6">Relay · Hosted AI Support &amp; Company Intelligence</p>
+            <h1 className="text-5xl font-normal leading-[1.03] tracking-tight md:text-7xl lg:text-[5.25rem]">
               Support conversations end.
               <br />
               <em className="text-primary">Product intelligence</em> shouldn&apos;t.
             </h1>
-            <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-xl">
+            <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-xl">
               Instant KB-grounded support for customers. Live prompt control, escalation auditing, and knowledge graph
               intelligence for your company.
             </p>
-            <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-3.5">
               <Button size="lg" className="rounded-full px-7" asChild>
                 <Link to="/admin/intelligence">
                   Explore Support Intelligence <ArrowRight className="h-4 w-4" />
@@ -190,54 +198,7 @@ function Index() {
             </div>
           </div>
 
-          {/* Interactive Product Surface Switcher */}
-          <div className="mt-14 md:mt-20">
-            <div className="mb-5 flex flex-wrap items-center justify-center gap-2">
-              {showcaseTabs.map((tab) => {
-                const selected = tab.id === activeTab;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={cn(
-                      "rounded-full border px-4 py-1.5 text-xs font-medium transition-all",
-                      selected
-                        ? "border-ink bg-ink text-ink-foreground shadow-sm"
-                        : "border-border bg-card/80 text-muted-foreground hover:border-foreground/30 hover:text-foreground",
-                    )}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="overflow-hidden rounded-2xl border bg-card shadow-lift">
-              <div className="flex items-center justify-between border-b bg-muted/40 px-4 py-2.5">
-                <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-border" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-border" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-border" />
-                </div>
-                <span className="font-mono text-[11px] text-muted-foreground">
-                  relay · {currentTab.label.toLowerCase()}
-                </span>
-                <span className="w-10" />
-              </div>
-              <div key={currentTab.id} className="animate-rise bg-background">
-                <img
-                  src={currentTab.src}
-                  alt={currentTab.alt}
-                  className="aspect-[16/9] w-full object-cover object-top"
-                />
-              </div>
-            </div>
-
-            <p className="mt-4 text-center text-sm text-muted-foreground">{currentTab.caption}</p>
-          </div>
-
-          <div className="mt-14 flex items-center justify-between border-t pt-6 text-xs text-muted-foreground">
+          <div className="mt-24 flex items-center justify-between border-t pt-6 text-xs text-muted-foreground md:mt-32">
             <span className="font-mono uppercase tracking-widest">
               Hosting {companies.length} companies · Dual-Surface Support &amp; Intelligence
             </span>
@@ -617,8 +578,67 @@ function Index() {
           </div>
         </section>
 
-        {/* ACT 6: FINALE CTA */}
-        <section className="border-t py-24 md:py-32">
+        {/* ACT 6: INTERACTIVE PRODUCT SURFACE EXPLORER */}
+        <section id="platform-tour" className="border-t py-24 md:py-36">
+          <div className="mx-auto max-w-6xl px-6">
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="eyebrow mb-4">06 · Platform Tour</p>
+              <h2 className="text-4xl leading-[1.08] md:text-5xl">Take a closer look at every surface.</h2>
+              <p className="mt-4 text-base text-muted-foreground">
+                Inspect each workspace across the customer portal and company intelligence console.
+              </p>
+            </div>
+
+            <div className="mt-12">
+              <div className="mb-6 flex flex-wrap items-center justify-center gap-2">
+                {showcaseTabs.map((tab) => {
+                  const selected = tab.id === activeTab;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveTab(tab.id)}
+                      className={cn(
+                        "rounded-full border px-4 py-1.5 text-xs font-medium transition-all",
+                        selected
+                          ? "border-ink bg-ink text-ink-foreground shadow-sm"
+                          : "border-border bg-card/80 text-muted-foreground hover:border-foreground/30 hover:text-foreground",
+                      )}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="overflow-hidden rounded-2xl border bg-card shadow-lift">
+                <div className="flex items-center justify-between border-b bg-muted/40 px-4 py-2.5">
+                  <div className="flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-border" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-border" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-border" />
+                  </div>
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    relay · {currentTab.label.toLowerCase()}
+                  </span>
+                  <span className="w-10" />
+                </div>
+                <div key={currentTab.id} className="animate-rise bg-background">
+                  <img
+                    src={currentTab.src}
+                    alt={currentTab.alt}
+                    className="aspect-[16/9] w-full object-cover object-top"
+                  />
+                </div>
+              </div>
+
+              <p className="mt-4 text-center text-sm text-muted-foreground">{currentTab.caption}</p>
+            </div>
+          </div>
+        </section>
+
+        {/* ACT 7: FINALE CTA */}
+        <section className="border-t bg-paper py-24 md:py-32">
           <div className="mx-auto max-w-4xl px-6 text-center">
             <p className="eyebrow mb-5">Two surfaces · One feedback loop</p>
             <h2 className="text-4xl leading-[1.06] md:text-6xl">

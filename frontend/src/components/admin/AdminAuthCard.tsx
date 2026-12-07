@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { adminLogin, adminRegister } from "@/lib/admin-api";
 import { useCompany } from "@/lib/company-context";
+import { DemoPreviewBanner } from "@/components/DemoPreviewBanner";
 
 interface AdminAuthCardProps {
   onAuthenticated?: (companyId: string) => void;
@@ -97,6 +98,7 @@ export function AdminAuthCard({ onAuthenticated }: AdminAuthCardProps) {
             </p>
           </div>
         </div>
+        <DemoPreviewBanner surface="admin" />
 
         {mode === "register" && (
           <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted/60 p-1 text-xs">

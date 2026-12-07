@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { customerAuth } from "@/lib/customer-auth";
+import { DemoPreviewBanner } from "@/components/DemoPreviewBanner";
 
 export function SignInCard() {
   const [mode, setMode] = useState<"in" | "up">("in");
@@ -29,6 +30,7 @@ export function SignInCard() {
           <h2 className="text-2xl">{mode === "in" ? "Sign in to chat" : "Create an account"}</h2>
           <p className="mt-1 text-sm text-muted-foreground">So we can keep your conversations safe and pick up where you left off.</p>
         </div>
+        <DemoPreviewBanner surface="customer" />
         <Input type="email" required placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email" />
         <Input type="password" required minLength={6} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} aria-label="Password" />
         {note && <p className="text-sm text-muted-foreground">{note}</p>}
