@@ -11,7 +11,7 @@ Relay features two synchronized operational surfaces:
 2. **The Company Administrative Console (`/admin`)**: A centralized operations & intelligence portal for onboarding companies, inspecting live support analytics and the **Support Intelligence Graph** (GraphRAG Analyst, KB Blind Spots, User Reply Gaps, Feature Friction, and KB Patch Drafts), uploading knowledge base PDFs, auditing conversation histories, and customizing the 8 LangGraph agent prompt templates with real-time preview.
 
 
-![Relay Home Showcase](./screenshots/home-hero.jpg)
+![Relay Home Showcase](./screenshots/home-hero.png)
 
 
 ---
